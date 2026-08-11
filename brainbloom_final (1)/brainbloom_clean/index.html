@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BrainBloom — ML Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0f172a;--muted:#64748b;--border:#e2e8f0;
+  --ocean:#38bdf8;--leaf:#4ade80;--sun:#fbbf24;
+  --rose:#f87171;--iris:#818cf8;--orange:#fb923c;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:#f8faff;color:var(--ink);min-height:100vh;overflow-x:hidden;}
+.sf{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 40%,#0c4a6e 100%);}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d,3s) ease-in-out infinite alternate;}
+@keyframes tw{from{opacity:.2;transform:scale(.8);}to{opacity:1;transform:scale(1.2);}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;
+  padding:13px 36px;background:rgba(15,23,42,.88);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.08);}
+.logo{font-family:'Fredoka One',cursive;font-size:1.6rem;
+  background:linear-gradient(90deg,var(--ocean),var(--leaf));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:flex;align-items:center;gap:8px;}
+.logo-i{-webkit-text-fill-color:initial;font-size:1.4rem;}
+.nav-tabs{display:flex;gap:4px;}
+.nt{padding:7px 16px;border-radius:50px;font-weight:700;font-size:.85rem;border:none;cursor:pointer;
+  background:transparent;color:rgba(255,255,255,.5);transition:all .2s;font-family:'Nunito',sans-serif;}
+.nt.on,.nt:hover{background:rgba(56,189,248,.2);color:var(--ocean);}
+.nav-xp{display:flex;align-items:center;gap:7px;background:rgba(251,191,36,.12);
+  border:1px solid rgba(251,191,36,.28);padding:7px 16px;border-radius:50px;
+  font-weight:800;font-size:.9rem;color:var(--sun);}
+/* model status pill */
+.status-pill{display:flex;align-items:center;gap:6px;padding:5px 14px;border-radius:50px;
+  font-size:.78rem;font-weight:800;margin-left:10px;}
+.status-pill.ok{background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.3);color:var(--leaf);}
+.status-pill.err{background:rgba(248,113,113,.15);border:1px solid rgba(248,113,113,.3);color:var(--rose);}
+.status-dot{width:7px;height:7px;border-radius:50%;}
+.status-pill.ok .status-dot{background:var(--leaf);}
+.status-pill.err .status-dot{background:var(--rose);}
+
+.page{display:none;min-height:100vh;padding-top:68px;position:relative;z-index:1;}
+.page.on{display:block;animation:rise .4s cubic-bezier(.4,0,.2,1);}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+
+.wrap{max-width:1060px;margin:0 auto;padding:0 22px;}
+.sec{padding:60px 0;}
+.sec-h{text-align:center;margin-bottom:38px;}
+.sec-h h2{font-family:'Fredoka One',cursive;font-size:2rem;color:#fff;margin-bottom:6px;}
+.sec-h p{color:rgba(255,255,255,.5);font-size:.93rem;}
+
+.btn{padding:13px 32px;border-radius:50px;font-size:.96rem;font-weight:800;
+  cursor:pointer;border:none;transition:all .22s;font-family:'Nunito',sans-serif;}
+.btn-g{background:linear-gradient(135deg,var(--ocean),var(--iris));color:#fff;
+  box-shadow:0 0 26px rgba(56,189,248,.32);}
+.btn-g:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(56,189,248,.48);}
+.btn-o{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.18);}
+.btn-o:hover{background:rgba(255,255,255,.14);}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:86px 20px 50px;}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(56,189,248,.12);
+  border:1px solid rgba(56,189,248,.3);color:var(--ocean);font-weight:800;font-size:.78rem;
+  letter-spacing:1px;padding:5px 18px;border-radius:50px;margin-bottom:24px;}
+.hero h1{font-family:'Fredoka One',cursive;font-size:clamp(2.2rem,6vw,4.4rem);
+  line-height:1.1;color:#fff;margin-bottom:14px;text-shadow:0 0 60px rgba(56,189,248,.28);}
+.hero h1 span{background:linear-gradient(90deg,var(--ocean),var(--leaf));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{font-size:1.05rem;color:rgba(255,255,255,.58);max-width:500px;margin:0 auto 32px;line-height:1.75;}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hstats{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:48px;}
+.hst{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:15px;
+  padding:18px 24px;text-align:center;min-width:120px;}
+.hst .v{font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--ocean);}
+.hst .l{font-size:.78rem;color:rgba(255,255,255,.45);font-weight:700;margin-top:2px;}
+
+/* ── ARCHITECTURE CARD ── */
+.arch-card{background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.2);
+  border-radius:20px;padding:24px 28px;margin-bottom:24px;}
+.arch-card h3{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--ocean);margin-bottom:14px;}
+.arch-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.af-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:10px 16px;font-size:.84rem;font-weight:700;color:#fff;text-align:center;}
+.af-arrow{color:rgba(255,255,255,.3);font-size:1.1rem;}
+
+/* ── TEST ── */
+.t-shell{max-width:680px;margin:0 auto;padding:38px 22px 80px;}
+.t-top h2{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#fff;margin-bottom:4px;}
+.t-top p{color:rgba(255,255,255,.42);font-size:.9rem;margin-bottom:18px;}
+.age-sel label{font-size:.86rem;font-weight:800;color:rgba(255,255,255,.55);margin-bottom:7px;display:block;}
+.age-btns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px;}
+.ab{padding:7px 16px;border-radius:50px;font-size:.88rem;font-weight:800;
+  border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.55);cursor:pointer;transition:all .17s;font-family:'Nunito',sans-serif;}
+.ab.sel,.ab:hover{background:rgba(56,189,248,.17);border-color:var(--ocean);color:var(--ocean);}
+.tp{color:rgba(255,255,255,.35);font-size:.78rem;font-weight:700;margin-bottom:18px;}
+.timer-t{background:rgba(255,255,255,.07);border-radius:50px;height:4px;overflow:hidden;margin-bottom:14px;}
+.timer-f{height:100%;background:linear-gradient(90deg,var(--leaf),var(--ocean));border-radius:50px;transition:width .1s linear;}
+.prog-t{background:rgba(255,255,255,.1);border-radius:50px;height:7px;overflow:hidden;margin-bottom:5px;}
+.prog-f{height:100%;background:linear-gradient(90deg,var(--ocean),var(--iris));border-radius:50px;transition:width .4s ease;}
+.prog-l{font-size:.78rem;color:rgba(255,255,255,.32);font-weight:700;text-align:right;margin-bottom:18px;}
+.q-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);
+  border-radius:22px;padding:28px;backdrop-filter:blur(14px);}
+.q-badge{display:inline-block;padding:3px 12px;border-radius:50px;font-size:.72rem;font-weight:800;
+  letter-spacing:.5px;margin-bottom:11px;background:rgba(56,189,248,.13);color:var(--ocean);}
+.q-text{font-size:1.08rem;font-weight:700;color:#fff;line-height:1.6;margin-bottom:18px;}
+.seq{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+.sb2{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;font-weight:900;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.13);color:#fff;}
+.sb2.unk{background:linear-gradient(135deg,var(--ocean),var(--iris));border-color:transparent;
+  box-shadow:0 0 16px rgba(56,189,248,.32);}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;
+  padding:13px 16px;font-size:.96rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;
+  color:#fff;display:flex;align-items:center;gap:8px;transition:all .16s;text-align:left;}
+.opt:hover{background:rgba(56,189,248,.13);border-color:var(--ocean);}
+.opt.ok{background:rgba(74,222,128,.13);border-color:var(--leaf);color:var(--leaf);}
+.opt.no{background:rgba(248,113,113,.13);border-color:var(--rose);color:var(--rose);}
+.opt:disabled{cursor:not-allowed;}
+.em-g{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:400px;margin:0 auto 16px;}
+.em-c{width:52px;height:52px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:1.45rem;cursor:pointer;user-select:none;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.08);transition:all .14s;}
+.em-c:hover{transform:scale(1.07);border-color:var(--ocean);}
+.em-c.sel{background:rgba(74,222,128,.17);border-color:var(--leaf);}
+.em-c.bad{background:rgba(248,113,113,.17);border-color:var(--rose);animation:shk .28s;}
+@keyframes shk{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+.gp2{display:grid;gap:5px;margin:0 auto 18px;width:fit-content;}
+.gc3{width:48px;height:48px;border-radius:9px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.08);display:flex;align-items:center;
+  justify-content:center;font-size:.95rem;font-weight:700;color:#fff;}
+.gc3.on{background:linear-gradient(135deg,var(--ocean),var(--iris));border-color:transparent;}
+.gc3.tgt{background:linear-gradient(135deg,var(--sun),var(--orange));border-color:transparent;}
+.fb2{margin-top:12px;padding:12px 16px;border-radius:10px;font-weight:700;font-size:.9rem;}
+.fb2.ok{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);color:var(--leaf);}
+.fb2.no{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);color:var(--rose);}
+.skip-r{display:flex;justify-content:flex-end;margin-top:12px;}
+
+/* ── RESULTS ── */
+.r-shell{max-width:900px;margin:0 auto;padding:38px 22px 80px;}
+/* loading spinner */
+.ml-loading{text-align:center;padding:60px 20px;}
+.spinner{width:52px;height:52px;border:4px solid rgba(56,189,248,.2);
+  border-top-color:var(--ocean);border-radius:50%;
+  animation:spin 1s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ml-loading p{color:rgba(255,255,255,.55);font-size:1rem;font-family:'Fredoka One',cursive;}
+/* grade badge */
+.grade-hero{text-align:center;margin-bottom:36px;}
+.grade-ring{width:160px;height:160px;border-radius:50%;margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.grade-letter{font-family:'Fredoka One',cursive;font-size:4rem;color:#fff;line-height:1;}
+.grade-sub{font-size:.85rem;color:rgba(255,255,255,.7);font-weight:700;}
+.grade-label{font-family:'Fredoka One',cursive;font-size:1.05rem;color:#fff;
+  background:rgba(255,255,255,.1);padding:6px 20px;border-radius:50px;margin-bottom:10px;display:inline-block;}
+.grade-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#fff;margin-bottom:8px;}
+.grade-desc{color:rgba(255,255,255,.55);max-width:500px;margin:0 auto;line-height:1.7;font-size:.93rem;}
+/* diagnostic */
+.diag{border-radius:22px;padding:26px 30px;margin-bottom:30px;border-width:2px;border-style:solid;}
+.diag.ok{background:rgba(74,222,128,.06);border-color:rgba(74,222,128,.28);}
+.diag.warn{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.28);}
+.diag.err{background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.28);}
+.diag-title{font-family:'Fredoka One',cursive;font-size:1.45rem;margin-bottom:8px;}
+.dt-ok{color:var(--leaf);}.dt-warn{color:var(--sun);}.dt-err{color:var(--rose);}
+.diag-body{color:rgba(255,255,255,.62);font-size:.9rem;line-height:1.75;margin-bottom:14px;}
+.d-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:12px;}
+.dm{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;padding:13px 15px;}
+.dm-l{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.38);margin-bottom:5px;}
+.dm-v{font-family:'Fredoka One',cursive;font-size:1.45rem;color:#fff;}
+.dm-s{font-size:.72rem;margin-top:3px;}
+.dm-ok{color:var(--leaf);}.dm-warn{color:var(--sun);}.dm-err{color:var(--rose);}
+.sci-cite{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.16);
+  border-radius:9px;padding:9px 13px;font-size:.76rem;color:rgba(255,255,255,.42);line-height:1.6;}
+.sci-cite strong{color:rgba(255,255,255,.62);}
+/* score bars */
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-bottom:28px;}
+.sc-c{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);padding:19px;}
+.sc-c h4{font-size:.84rem;font-weight:800;color:rgba(255,255,255,.52);margin-bottom:10px;}
+.bar-o{background:rgba(255,255,255,.08);border-radius:50px;height:11px;overflow:hidden;}
+.bar-i{height:100%;border-radius:50px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.bar-p{font-size:.76rem;color:rgba(255,255,255,.38);margin-top:5px;font-weight:700;text-align:right;}
+/* proba bars */
+.proba-section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--r);padding:20px;margin-bottom:28px;}
+.proba-section h3{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff;margin-bottom:14px;}
+.proba-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;}
+.pr-label{font-weight:800;font-size:.85rem;color:#fff;min-width:20px;}
+.pr-track{flex:1;background:rgba(255,255,255,.08);border-radius:50px;height:10px;overflow:hidden;}
+.pr-fill{height:100%;border-radius:50px;transition:width 1s ease;}
+.pr-pct{font-size:.78rem;font-weight:800;min-width:40px;text-align:right;}
+/* kaggle */
+.kg{background:rgba(56,189,248,.05);border:1px solid rgba(56,189,248,.17);
+  border-radius:22px;padding:24px;margin-bottom:28px;}
+.kg h3{font-family:'Fredoka One',cursive;font-size:1.25rem;color:var(--ocean);margin-bottom:4px;}
+.kg-sub{color:rgba(255,255,255,.38);font-size:.82rem;margin-bottom:16px;}
+.kg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px;margin-bottom:16px;}
+.kgc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:11px;padding:13px 15px;}
+.kgc-l{font-size:.72rem;color:rgba(255,255,255,.36);font-weight:800;margin-bottom:5px;}
+.kgc-v{font-size:1.3rem;font-weight:900;color:#fff;}
+.kgc-a{font-size:.74rem;color:rgba(255,255,255,.35);margin-top:3px;}
+.kgc-b{display:inline-block;padding:2px 9px;border-radius:50px;font-size:.68rem;font-weight:800;margin-top:5px;}
+.b-up{background:rgba(74,222,128,.17);color:var(--leaf);}
+.b-dn{background:rgba(248,113,113,.17);color:var(--rose);}
+.b-avg{background:rgba(251,191,36,.17);color:var(--sun);}
+.sim-row{display:flex;gap:10px;flex-wrap:wrap;}
+.sim{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:11px 14px;flex:1;min-width:130px;}
+.sim-n{font-weight:800;font-size:.81rem;color:#fff;margin-bottom:2px;}
+.sim-g{font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--ocean);}
+.sim-i{font-size:.7rem;color:rgba(255,255,255,.36);line-height:1.5;margin-top:2px;}
+/* recs */
+.recs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-bottom:26px;}
+.rec-c{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .22s;}
+.rec-c:hover{background:rgba(255,255,255,.1);transform:translateY(-4px);}
+.rec-top{height:88px;display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.rec-b{padding:15px;}
+.rec-b h4{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff;margin-bottom:4px;}
+.rec-b p{font-size:.8rem;color:rgba(255,255,255,.46);line-height:1.5;margin-bottom:8px;}
+.tag{padding:2px 8px;border-radius:50px;font-size:.68rem;font-weight:800;margin-right:3px;}
+.tl{background:rgba(56,189,248,.13);color:var(--ocean);}
+.tf{background:rgba(251,191,36,.13);color:var(--sun);}
+.tm{background:rgba(74,222,128,.13);color:var(--leaf);}
+/* charts page */
+.charts-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:20px;}
+.chart-c{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:var(--r);overflow:hidden;}
+.chart-c h3{font-family:'Fredoka One',cursive;font-size:1rem;color:#fff;padding:14px 18px 0;}
+.chart-c img{width:100%;display:block;border-radius:0 0 var(--r) var(--r);}
+.chart-c .no-chart{padding:24px;color:rgba(255,255,255,.35);font-size:.88rem;text-align:center;}
+/* games */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:17px;}
+.gc4{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .22s;}
+.gc4:hover{transform:translateY(-5px);background:rgba(255,255,255,.1);}
+.gi{height:100px;display:flex;align-items:center;justify-content:center;font-size:3.6rem;}
+.gb{padding:17px;}
+.gb h3{font-family:'Fredoka One',cursive;font-size:1.05rem;color:#fff;margin-bottom:5px;}
+.gb p{font-size:.81rem;color:rgba(255,255,255,.46);line-height:1.5;margin-bottom:10px;}
+/* modals */
+.ov{display:none;position:fixed;inset:0;z-index:500;background:rgba(5,10,30,.78);
+  backdrop-filter:blur(8px);align-items:center;justify-content:center;}
+.ov.open{display:flex;animation:fi .2s;}
+@keyframes fi{from{opacity:0;}to{opacity:1;}}
+.modal{background:#0f172a;border:1px solid rgba(255,255,255,.11);border-radius:24px;padding:28px;
+  max-width:520px;width:95%;max-height:90vh;overflow-y:auto;
+  box-shadow:0 32px 80px rgba(0,0,0,.5);animation:pop .28s cubic-bezier(.4,0,.2,1);}
+@keyframes pop{from{transform:scale(.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h2{font-family:'Fredoka One',cursive;font-size:1.5rem;color:#fff;margin-bottom:5px;}
+.mc2{float:right;background:none;border:none;color:rgba(255,255,255,.35);font-size:1.5rem;cursor:pointer;}
+.modal p{color:rgba(255,255,255,.48);font-size:.86rem;margin-bottom:10px;}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0;}
+.mmc{height:66px;border-radius:10px;cursor:pointer;
+  background:linear-gradient(135deg,var(--iris),var(--ocean));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;transition:all .28s;user-select:none;border:2px solid transparent;}
+.mmc.fl{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);}
+.mmc.mt{background:rgba(74,222,128,.1);border-color:var(--leaf);}
+.mmc .fr{display:none;}.mmc.fl .fr,.mmc.mt .fr{display:block;}
+.mmc .bk{color:#fff;font-size:1.2rem;}.mmc.fl .bk,.mmc.mt .bk{display:none;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px auto;max-width:248px;}
+.smb{height:100px;border-radius:16px;cursor:pointer;border:none;opacity:.55;transition:all .14s;font-size:1.8rem;}
+.smb:hover{opacity:.8;}.smb.lit{opacity:1;transform:scale(1.04);}
+.smb0{background:var(--rose);}.smb1{background:var(--ocean);}
+.smb2{background:var(--sun);}.smb3{background:var(--leaf);}
+.sortg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:11px 0;}
+.sn{height:48px;border-radius:9px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:.98rem;
+  cursor:pointer;transition:all .14s;}
+.sn:hover{background:rgba(56,189,248,.13);border-color:var(--ocean);}
+.sn.dn{background:rgba(74,222,128,.13);border-color:var(--leaf);color:var(--leaf);}
+.sn.er{background:rgba(248,113,113,.13);border-color:var(--rose);}
+.lb-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:11px 0;}
+.lb{width:46px;height:46px;border-radius:9px;background:rgba(255,255,255,.07);
+  border:1.5px solid rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:1.2rem;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .13s;}
+.lb:hover{background:rgba(56,189,248,.17);border-color:var(--ocean);}
+.lb.used{background:rgba(56,189,248,.12);border-color:var(--ocean);opacity:.4;cursor:not-allowed;}
+.wd-row{display:flex;gap:8px;justify-content:center;margin:11px 0;}
+.wd{width:44px;height:44px;border-radius:8px;border-bottom:3px solid rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.2rem;color:#fff;}
+.maze-dp{display:grid;grid-template-columns:repeat(3,48px);gap:5px;margin:8px auto;width:fit-content;}
+.dp{width:46px;height:46px;border-radius:8px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);font-size:1.2rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:#fff;transition:all .13s;}
+.dp:hover{background:rgba(56,189,248,.17);border-color:var(--ocean);}
+.tb-b h2{font-family:'Fredoka One',cursive;font-size:1.45rem;color:#fff;margin-bottom:6px;}
+.tb-b p{color:rgba(255,255,255,.54);font-size:.88rem;margin-bottom:11px;line-height:1.7;}
+.tb-b h3{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--ocean);margin:14px 0 8px;}
+.fbb{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:12px 14px;margin-bottom:8px;font-size:.87rem;
+  color:rgba(255,255,255,.7);line-height:1.6;}
+.fbb strong{color:#fff;}
+.tr-b{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.26);color:var(--ocean);
+  padding:6px 16px;border-radius:50px;font-weight:800;font-size:.86rem;cursor:pointer;
+  font-family:'Nunito',sans-serif;margin-right:6px;margin-top:3px;transition:all .13s;}
+.tr-b:hover{background:rgba(56,189,248,.2);}
+/* dash */
+.dsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-bottom:28px;}
+.ds{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--r);padding:18px;text-align:center;}
+.ds .di{font-size:1.9rem;margin-bottom:6px;}
+.ds .dv{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#fff;}
+.ds .dl{font-size:.76rem;color:rgba(255,255,255,.4);font-weight:700;margin-top:2px;}
+.ach-r{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;}
+.ach{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.ach.lk{opacity:.3;filter:grayscale(1);}
+.ach .ai{font-size:1.75rem;}
+.ach h4{font-size:.84rem;font-weight:800;color:#fff;}
+.ach p{font-size:.7rem;color:rgba(255,255,255,.4);}
+/* toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:#0f172a;border:1px solid rgba(56,189,248,.26);color:#fff;
+  padding:11px 24px;border-radius:50px;font-weight:800;font-size:.91rem;
+  z-index:9999;box-shadow:0 8px 26px rgba(0,0,0,.38);animation:rise .26s ease;}
+.cf{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;
+  z-index:9998;animation:cfl 2.8s ease-in forwards;}
+@keyframes cfl{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(100vh) rotate(800deg);opacity:0;}}
+@media(max-width:600px){
+  nav{padding:10px 13px;}.nav-tabs{display:none;}
+  .srow{grid-template-columns:1fr;}.opts{grid-template-columns:1fr;}
+  .em-g{grid-template-columns:repeat(5,1fr);}
+  .charts-g{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="sf" id="sf"></div>
+
+<nav>
+  <div class="logo"><span class="logo-i">🌱</span> BrainBloom</div>
+  <div class="nav-tabs">
+    <button class="nt on"  onclick="go('home')">Home</button>
+    <button class="nt"     onclick="go('test')">Brain Test</button>
+    <button class="nt"     onclick="go('games')">Games</button>
+    <button class="nt"     onclick="go('charts')">ML Charts</button>
+    <button class="nt"     onclick="go('dash')">Progress</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="nav-xp">⚡ <span id="xpN">0</span> XP</div>
+    <div id="modelPill" class="status-pill err"><div class="status-dot"></div><span>Model not loaded</span></div>
+  </div>
+</nav>
+
+<!-- ════════ HOME ════════ -->
+<div id="pg-home" class="page on">
+  <div class="hero">
+    <div class="chip">🤖 Flask + scikit-learn + Kaggle Dataset</div>
+    <h1>BrainBloom<br/><span>ML Learning Platform</span></h1>
+    <p>Takes a brain test → sends scores to Flask → ML model classifies your learning profile → returns personalised recommendations.</p>
+    <div class="btn-row">
+      <button class="btn btn-g" onclick="go('test')">🧠 Take Brain Test</button>
+      <button class="btn btn-o" onclick="go('charts')">📊 View ML Charts</button>
+    </div>
+    <div class="hstats">
+      <div class="hst"><div class="v">2392</div><div class="l">Kaggle students</div></div>
+      <div class="hst"><div class="v">3</div><div class="l">ML models</div></div>
+      <div class="hst"><div class="v">11</div><div class="l">Features</div></div>
+      <div class="hst"><div class="v">5</div><div class="l">Grade classes</div></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="wrap">
+      <div class="arch-card">
+        <h3>🏗️ System Architecture</h3>
+        <div class="arch-flow">
+          <div class="af-box">📝 Brain Test<br/><small style="opacity:.5">8 questions</small></div>
+          <div class="af-arrow">→</div>
+          <div class="af-box">🌐 Browser<br/><small style="opacity:.5">index.html</small></div>
+          <div class="af-arrow">→</div>
+          <div class="af-box">POST /api/classify<br/><small style="opacity:.5">JSON scores</small></div>
+          <div class="af-arrow">→</div>
+          <div class="af-box">🐍 Flask app.py<br/><small style="opacity:.5">port 5000</small></div>
+          <div class="af-arrow">→</div>
+          <div class="af-box">🤖 Random Forest<br/><small style="opacity:.5">best_model.pkl</small></div>
+          <div class="af-arrow">→</div>
+          <div class="af-box">📊 Grade Prediction<br/><small style="opacity:.5">A/B/C/D/F + proba</small></div>
+        </div>
+      </div>
+      <div class="arch-card" style="margin-top:18px;">
+        <h3>📦 Kaggle Dataset — Students Performance</h3>
+        <p style="color:rgba(255,255,255,.5);font-size:.88rem;line-height:1.7;margin-bottom:10px;">
+          <strong style="color:#fff;">rabieelkharoua/students-performance-dataset</strong> · 2,392 rows · 15 columns<br/>
+          Features used: Age, Gender, ParentalEducation, StudyTimeWeekly, Absences, Tutoring, ParentalSupport, Extracurricular, Sports, Music, Volunteering → predict GradeClass (A/B/C/D/F)
+        </p>
+        <div id="apiStats" style="color:rgba(255,255,255,.38);font-size:.8rem;">Loading dataset stats from API…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ TEST ════════ -->
+<div id="pg-test" class="page">
+  <div class="t-shell">
+    <div class="t-top">
+      <h2>🧪 Brain Skill Test</h2>
+      <p>Your answers are sent to the Flask ML backend for classification.</p>
+    </div>
+    <div class="age-sel">
+      <label>My age is:</label>
+      <div class="age-btns">
+        <button class="ab" onclick="setAge(6)">6</button>
+        <button class="ab" onclick="setAge(7)">7</button>
+        <button class="ab" onclick="setAge(8)">8</button>
+        <button class="ab" onclick="setAge(9)">9</button>
+        <button class="ab sel" onclick="setAge(10)">10</button>
+        <button class="ab" onclick="setAge(11)">11</button>
+        <button class="ab" onclick="setAge(12)">12</button>
+      </div>
+      <div class="tp" id="tprev">Threshold for age 10: 20–30 minutes (2–3 min × age)</div>
+    </div>
+    <div class="timer-t"><div class="timer-f" id="timerF" style="width:100%"></div></div>
+    <div class="prog-t"><div class="prog-f" id="progF" style="width:0%"></div></div>
+    <div class="prog-l" id="progL">Question 1 of 8</div>
+    <div id="qArea"></div>
+    <div class="skip-r"><button class="btn btn-o" id="skipBtn" onclick="nextQ()" style="padding:8px 20px;font-size:.86rem;">Skip →</button></div>
+  </div>
+</div>
+
+<!-- ════════ RESULTS ════════ -->
+<div id="pg-results" class="page">
+  <div class="r-shell" id="resShell">
+    <div class="ml-loading" id="mlLoading">
+      <div class="spinner"></div>
+      <p>Flask ML model classifying your profile…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ GAMES ════════ -->
+<div id="pg-games" class="page">
+  <div class="wrap sec">
+    <div class="sec-h"><h2>🎮 Brain Games</h2><p>Every game trains a real cognitive skill</p></div>
+    <div class="gg" id="gamesGrid"></div>
+  </div>
+</div>
+
+<!-- ════════ ML CHARTS ════════ -->
+<div id="pg-charts" class="page">
+  <div class="wrap sec">
+    <div class="sec-h"><h2>📊 ML Evaluation Charts</h2>
+      <p>Generated by <code style="color:var(--ocean);">python ml/train.py</code> — saved to <code style="color:var(--ocean);">ml/charts/</code></p>
+    </div>
+    <div id="chartsContent">
+      <div style="text-align:center;padding:40px;color:rgba(255,255,255,.38);">
+        <div style="font-size:3rem;margin-bottom:12px;">📊</div>
+        <p style="font-size:1rem;">Run training first to generate charts:</p>
+        <code style="color:var(--ocean);font-size:1.1rem;">python ml/train.py</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ DASHBOARD ════════ -->
+<div id="pg-dash" class="page">
+  <div class="wrap sec">
+    <div class="sec-h"><h2>⚡ My Progress</h2></div>
+    <div class="dsg" id="dStats"></div>
+    <div class="sec-h" style="margin-top:4px;"><h2>🏆 Achievements</h2></div>
+    <div class="ach-r" id="achRow"></div>
+    <div class="sec-h" style="margin-top:4px;"><h2>📊 Skill Profile</h2></div>
+    <div class="srow" id="dashSkills"></div>
+  </div>
+</div>
+
+<!-- GAME MODALS -->
+<div class="ov" id="ovMem"><div class="modal">
+  <button class="mc2" onclick="co('ovMem')">×</button>
+  <h2>🃏 Memory Match</h2><p>Find all matching pairs!</p>
+  <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+    <span style="color:var(--ocean);font-weight:800;">Moves: <span id="mMv">0</span></span>
+    <span style="color:var(--leaf);font-weight:800;">Pairs: <span id="mPr">0</span>/8</span>
+    <button class="btn btn-o" onclick="setupMem()" style="padding:4px 11px;font-size:.78rem;">🔄</button>
+  </div>
+  <div class="mg" id="memGrid"></div>
+</div></div>
+
+<div class="ov" id="ovSim"><div class="modal" style="text-align:center;">
+  <button class="mc2" onclick="co('ovSim')">×</button>
+  <h2>🟢 Simon Says</h2><p>Watch the sequence — repeat it!</p>
+  <div style="font-family:'Fredoka One',cursive;color:var(--iris);font-size:1rem;margin-bottom:3px;" id="simMsg">Press start!</div>
+  <div style="color:rgba(255,255,255,.36);font-weight:700;font-size:.85rem;margin-bottom:9px;">Level: <span id="simLvl">1</span></div>
+  <div class="sg">
+    <button class="smb smb0" id="sb0" onclick="sTap(0)">❤️</button>
+    <button class="smb smb1" id="sb1" onclick="sTap(1)">💙</button>
+    <button class="smb smb2" id="sb2" onclick="sTap(2)">💛</button>
+    <button class="smb smb3" id="sb3" onclick="sTap(3)">💚</button>
+  </div>
+  <button class="btn btn-g" onclick="sStart()" style="padding:10px 28px;font-size:.93rem;margin-top:8px;">▶ Start</button>
+</div></div>
+
+<div class="ov" id="ovMaze"><div class="modal" style="text-align:center;">
+  <button class="mc2" onclick="co('ovMaze')">×</button>
+  <h2>🌀 Maze Runner</h2><p>Guide ⭐ to 🏁 — arrows or keyboard!</p>
+  <div style="color:rgba(255,255,255,.36);font-weight:700;margin-bottom:5px;">Moves: <span id="mazeMv">0</span></div>
+  <canvas id="mazeCv" width="276" height="276" style="border-radius:10px;border:1px solid rgba(255,255,255,.08);display:block;margin:0 auto;"></canvas>
+  <div class="maze-dp">
+    <div></div><button class="dp" onclick="mz(0,-1)">⬆️</button><div></div>
+    <button class="dp" onclick="mz(-1,0)">⬅️</button>
+    <button class="dp" onclick="setupMaze()">🔄</button>
+    <button class="dp" onclick="mz(1,0)">➡️</button>
+    <div></div><button class="dp" onclick="mz(0,1)">⬇️</button><div></div>
+  </div>
+</div></div>
+
+<div class="ov" id="ovPG"><div class="modal">
+  <button class="mc2" onclick="co('ovPG')">×</button>
+  <h2>🔢 Pattern Puzzles</h2><p>Find the missing number!</p>
+  <div id="pgArea"></div>
+  <div style="color:var(--sun);font-weight:800;margin-top:8px;">Score: <span id="pgSc">0</span></div>
+</div></div>
+
+<div class="ov" id="ovSort"><div class="modal">
+  <button class="mc2" onclick="co('ovSort')">×</button>
+  <h2>⬆️ Number Sort</h2><p>Tap smallest → largest!</p>
+  <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+    <span style="color:var(--ocean);font-weight:800;">Next: <span id="sortNx">?</span></span>
+    <span style="color:var(--leaf);font-weight:800;">Score: <span id="sortSc">0</span></span>
+  </div>
+  <div class="sortg" id="sortGrid"></div>
+  <button class="btn btn-g" onclick="setupSort()" style="width:100%;padding:10px;margin-top:7px;">🔄 New game</button>
+</div></div>
+
+<div class="ov" id="ovWord"><div class="modal" style="text-align:center;">
+  <button class="mc2" onclick="co('ovWord')">×</button>
+  <h2>🔤 Word Builder</h2><p>Unscramble the letters!</p>
+  <div id="wordArea"></div>
+</div></div>
+
+<div class="ov" id="ovTopic"><div class="modal" style="max-width:580px;">
+  <button class="mc2" onclick="co('ovTopic')">×</button>
+  <div class="tb-b" id="topicBody"></div>
+</div></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONFIG — change this if Flask runs on a
+//  different port
+// ══════════════════════════════════════════════
+const API = 'http://127.0.0.1:5000';
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const S={
+  xp:+localStorage.getItem('bb_xp')||0,
+  games:+localStorage.getItem('bb_games')||0,
+  topics:+localStorage.getItem('bb_topics')||0,
+  age:10,
+  scores:{logic:0,attention:0},
+  lPct:0,aPct:0,
+  qIdx:0,answers:[],
+  timerIv:null,timeLeft:25,
+};
+function sv(){localStorage.setItem('bb_xp',S.xp);localStorage.setItem('bb_games',S.games);localStorage.setItem('bb_topics',S.topics);}
+function addXP(n){S.xp+=n;document.getElementById('xpN').textContent=S.xp;sv();}
+
+// ══════════════════════════════════════════════
+//  MODEL STATUS CHECK
+// ══════════════════════════════════════════════
+async function checkModelStatus(){
+  try{
+    const r=await fetch(`${API}/api/status`);
+    const d=await r.json();
+    const pill=document.getElementById('modelPill');
+    if(d.ready){
+      pill.className='status-pill ok';
+      pill.innerHTML='<div class="status-dot"></div><span>ML Model ready</span>';
+    }else{
+      pill.className='status-pill err';
+      pill.innerHTML='<div class="status-dot"></div><span>Model not trained</span>';
+    }
+  }catch(e){
+    const pill=document.getElementById('modelPill');
+    pill.className='status-pill err';
+    pill.innerHTML='<div class="status-dot"></div><span>Flask offline</span>';
+  }
+}
+
+async function loadStats(){
+  try{
+    const r=await fetch(`${API}/api/stats`);
+    const d=await r.json();
+    document.getElementById('apiStats').innerHTML=
+      `<span style="color:var(--leaf);font-weight:800;">✅ Connected to Flask</span> &nbsp;·&nbsp; `+
+      `Dataset: ${d.n} students &nbsp;·&nbsp; Avg GPA: ${d.avg_gpa?.toFixed(2)} &nbsp;·&nbsp; `+
+      `Avg study: ${d.avg_study?.toFixed(1)}h/wk &nbsp;·&nbsp; Avg absences: ${d.avg_absences?.toFixed(0)} days`;
+  }catch(e){
+    document.getElementById('apiStats').innerHTML=
+      `<span style="color:var(--rose);font-weight:800;">⚠️ Flask not running</span> — `+
+      `start it with: <code style="color:var(--ocean);">python app.py</code>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  document.querySelectorAll('.nt').forEach((t,i)=>{
+    t.classList.toggle('on',['home','test','games','charts','dash'][i]===id);
+  });
+  if(id==='test') initTest();
+  if(id==='games') renderGames();
+  if(id==='charts') loadCharts();
+  if(id==='dash') renderDash();
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════
+//  AGE
+// ══════════════════════════════════════════════
+const THRESH={6:[12,18],7:[14,21],8:[16,24],9:[18,27],10:[20,30],11:[22,33],12:[24,36]};
+function setAge(a){
+  S.age=a;
+  document.querySelectorAll('.ab').forEach(b=>b.classList.toggle('sel',+b.textContent===a));
+  const t=THRESH[a];
+  const secs=TIMER_BY_AGE[a]||25;
+  const diff=a<=7?'Beginner':a<=9?'Elementary':a<=11?'Intermediate':'Advanced';
+  document.getElementById('tprev').textContent=
+    `Age ${a} · ${diff} level · ${secs}s per question · Attention threshold: ${t[0]}–${t[1]} min`;
+}
+
+// ══════════════════════════════════════════════
+//  QUESTIONS
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════
+//  AGE-DIFFERENTIATED QUESTION BANK
+//  Every age (6–12) gets its OWN 8 questions at the right level.
+//
+//  Design rules:
+//   Age 6–7  : pictures/emojis only, simple counting, +/- patterns
+//   Age 8–9  : slightly bigger numbers, ×2 patterns, small grids
+//   Age 10–11: multi-step logic, ×/÷ patterns, symbol algebra
+//   Age 12   : Fibonacci, square numbers, multi-rule patterns
+//
+//  Each set has exactly 4 logic + 4 attention questions.
+//  Timer is longer for younger kids (40s age 6 → 25s age 12).
+// ══════════════════════════════════════════════════════════════
+const QUESTION_BANK = {
+
+  // ─────────────────────────────────────────────
+  //  AGE 6  — Very simple, emoji-heavy, +2 patterns
+  // ─────────────────────────────────────────────
+  6: [
+    {type:'pat',skill:'logic',badge:'🔢 Number pattern',
+     text:'What comes next? Count the apples!',
+     seq:['🍎','🍎🍎','🍎🍎🍎','?'],
+     opts:['🍎🍎🍎🍎','🍎','🍎🍎','🍎🍎🍎🍎🍎'],
+     ans:'🍎🍎🍎🍎',pts:15,
+     explain:'We add one apple each time! 1→2→3→4 🍎'},
+
+    {type:'att',skill:'attention',badge:'👁️ Find the stars',
+     text:'Tap every ⭐ star you can see!',
+     target:'⭐',
+     emojis:['🌙','⭐','🌙','🌙','⭐','🌙','⭐','🌙','🌙','⭐','🌙','🌙'],
+     ans:4,explain:'There were 4 stars! Great spotting!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Count carefully',
+     text:'How many 🐱 cats are hiding?',
+     items:['🐶','🐱','🐶','🐱','🐶','🐶','🐱','🐶','🐱','🐶','🐶','🐱'],
+     target:'🐱',opts:['3','4','5','6'],ans:'5',pts:15,
+     explain:'There are 5 cats! Well counted.'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Shape pattern',
+     text:'Which shape comes next in the pattern?',
+     seq:['🔴','🔵','🔴','🔵','?'],
+     opts:['🔴','🔵','🟡','🟢'],
+     ans:'🔴',pts:15,
+     explain:'Red, Blue, Red, Blue… so next is Red! 🔴'},
+
+    {type:'att',skill:'attention',badge:'👁️ Spot the hearts',
+     text:'Tap every ❤️ heart — ignore the rest!',
+     target:'❤️',
+     emojis:['⭐','❤️','🌙','❤️','⭐','🌙','❤️','⭐','❤️','🌙','⭐','❤️'],
+     ans:5,explain:'There were 5 hearts! Good focus!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Counting on',
+     text:'What number is missing?',
+     seq:[1,2,3,'?',5],
+     opts:['6','4','7','3'],
+     ans:'4',pts:15,
+     explain:'1, 2, 3, 4, 5 — we are counting up by 1!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Count the suns',
+     text:'Count only the ☀️ suns!',
+     items:['🌧️','☀️','🌧️','☀️','☀️','🌧️','☀️','🌧️','🌧️','☀️'],
+     target:'☀️',opts:['3','4','5','6'],ans:'5',pts:15,
+     explain:'There are 5 suns! Great counting.'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Size pattern',
+     text:'The numbers are growing. What comes next?',
+     seq:[2,4,6,8,'?'],
+     opts:['9','10','12','11'],
+     ans:'10',pts:15,
+     explain:'We add 2 each time! 2→4→6→8→10'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 7  — Still visual, slightly bigger numbers
+  // ─────────────────────────────────────────────
+  7: [
+    {type:'pat',skill:'logic',badge:'🔢 Number pattern',
+     text:'What number comes next?',
+     seq:[5,10,15,20,'?'],
+     opts:['22','25','30','24'],
+     ans:'25',pts:15,
+     explain:'We add 5 each time! 5→10→15→20→25'},
+
+    {type:'att',skill:'attention',badge:'👁️ Find the stars',
+     text:'Tap every ⭐ star — ignore the others!',
+     target:'⭐',
+     emojis:['🌈','⭐','🍀','⭐','🌈','🍀','⭐','🌈','🍀','⭐','🌈','⭐','🍀','🌈','⭐','🍀'],
+     ans:6,explain:'There were 6 stars! Good eyes!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Counting focus',
+     text:'Count only the 🍎 red apples!',
+     items:['🍎','🍊','🍎','🍋','🍎','🍊','🍋','🍎','🍊','🍎','🍋','🍎'],
+     target:'🍎',opts:['4','5','6','7'],ans:'6',pts:15,
+     explain:'There are 6 apples!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Skip counting',
+     text:'Count by 3s — what is missing?',
+     seq:[3,6,9,'?',15],
+     opts:['10','11','12','13'],
+     ans:'12',pts:15,
+     explain:'3→6→9→12→15. We add 3 each time!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Find the moons',
+     text:'Tap every 🌙 moon you can find!',
+     target:'🌙',
+     emojis:['⭐','🌙','☀️','🌙','⭐','☀️','🌙','⭐','🌙','☀️','⭐','🌙','☀️','🌙','⭐','☀️'],
+     ans:6,explain:'There were 6 moons!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Doubling',
+     text:'Each number doubles! What is missing?',
+     seq:[1,2,4,'?',16],
+     opts:['6','7','8','9'],
+     ans:'8',pts:15,
+     explain:'1→2→4→8→16. We multiply by 2!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Count the squares',
+     text:'Count only the 🟦 blue squares!',
+     items:['🟦','🟥','🟦','🟨','🟦','🟥','🟨','🟦','🟥','🟦','🟨','🟥','🟦'],
+     target:'🟦',opts:['5','6','7','8'],ans:'6',pts:15,
+     explain:'There are 6 blue squares!'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Pattern grid',
+     text:'The top row fills left to right. Which cell completes the bottom row?',
+     grid:[1,1,1, 1,1,'?'],
+     opts:['Empty cell','Filled ✓','Half filled','Different colour'],
+     ans:'Filled ✓',pts:15,
+     explain:'Both rows fill left to right — the last cell must be filled!'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 8  — Multi-step, simple multiplication
+  // ─────────────────────────────────────────────
+  8: [
+    {type:'pat',skill:'logic',badge:'🔢 ×2 pattern',
+     text:'Each number doubles. What comes next?',
+     seq:[3,6,12,24,'?'],
+     opts:['36','48','42','30'],
+     ans:'48',pts:15,
+     explain:'3→6→12→24→48. Multiply by 2 each time!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Attention grid',
+     text:'Tap every ⭐ star — ignore everything else!',
+     target:'⭐',
+     emojis:['🔵','⭐','🔺','⭐','🔴','🟡','⭐','🔷','🔵','⭐','🔺','🔴','⭐','🟡','🔷','🔵','⭐','🔺','🔴','🟡'],
+     ans:7,explain:'There were 7 stars! Great focus.'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Count carefully',
+     text:'Count only the 🔵 blue circles!',
+     items:['🔵','🔴','🔵','🟢','🔵','🔴','🔵','🟢','🔴','🔵','🟢','🔵','🔴','🔵'],
+     target:'🔵',opts:['5','6','7','8'],ans:'7',pts:15,
+     explain:'There are 7 blue circles!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Even numbers',
+     text:'What is the missing even number?',
+     seq:[10,20,30,'?',50],
+     opts:['35','40','45','38'],
+     ans:'40',pts:15,
+     explain:'10→20→30→40→50. We add 10 each time!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Find the targets',
+     text:'Tap every 🎯 target — ignore everything else!',
+     target:'🎯',
+     emojis:['🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🔔','🎯','🌟','🔮','🎯','🌈','🔔','🌟','🎯','🔮'],
+     ans:7,explain:'There were 7 targets!'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Diagonal pattern',
+     text:'The pattern fills diagonally. Which cell completes it?',
+     grid:[1,0,0, 0,1,0, 0,0,'?'],
+     opts:['Empty','Filled ✓','Random','None'],
+     ans:'Filled ✓',pts:15,
+     explain:'The diagonal goes top-left to bottom-right!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Selective counting',
+     text:'Count only the 🟡 yellow shapes!',
+     items:['🟡','🔵','🟡','🔴','🟡','🔵','🔴','🟡','🔵','🔴','🟡','🔵','🟡'],
+     target:'🟡',opts:['5','6','7','8'],ans:'6',pts:15,
+     explain:'There are 6 yellow shapes!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Simple algebra',
+     text:'If 🌟=3, what does 🌟+🌟+🌟 equal?',
+     opts:['6','7','9','12'],
+     ans:'9',pts:15,
+     explain:'🌟+🌟+🌟 = 3+3+3 = 9!'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 9  — Symbol algebra, ×/÷, mixed grids
+  // ─────────────────────────────────────────────
+  9: [
+    {type:'pat',skill:'logic',badge:'🔢 Growing pattern',
+     text:'What is the missing number?',
+     seq:[2,5,10,17,'?'],
+     opts:['24','26','28','30'],
+     ans:'26',pts:15,
+     explain:'Add 3, then 5, then 7, then 9… (odd numbers!) → 17+9=26'},
+
+    {type:'att',skill:'attention',badge:'👁️ Attention grid',
+     text:'Tap every ⭐ star — ignore everything else!',
+     target:'⭐',
+     emojis:['🔵','⭐','🔺','⭐','🔴','🟡','⭐','🔷','🔵','⭐','🔺','🔴','⭐','🟡','🔷','🔵','⭐','🔺','🔴','🟡','⭐','🔷','🔵','⭐'],
+     ans:8,explain:'There were 8 stars! Sharp eyes!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Symbol algebra',
+     text:'If 🍎=4 and 🍊=6, what does 🍎+🍊+🍎 equal?',
+     opts:['12','14','16','10'],
+     ans:'14',pts:15,
+     explain:'🍎+🍊+🍎 = 4+6+4 = 14!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Count the targets',
+     text:'Count only the 🎯 targets!',
+     items:['🌟','🎯','🔮','🎯','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯'],
+     target:'🎯',opts:['5','6','7','8'],ans:'6',pts:15,
+     explain:'There are 6 targets!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Selective focus',
+     text:'Find all 🌟 gold stars — ignore every other shape!',
+     target:'🌟',
+     emojis:['🔮','🌟','🎯','🌟','🔔','🌈','🌟','🔮','🎯','🌟','🔔','🌟','🎯','🔮','🌟','🔔','🌈','🌟','🔮','🎯','🌟','🔔','🌈','🌟'],
+     ans:9,explain:'There were 9 gold stars!'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Checkerboard',
+     text:'The pattern alternates filled and empty. What fills the gap?',
+     grid:[1,0,1, 0,1,0, 1,0,'?'],
+     opts:['Filled ✓','Empty','Both','Neither'],
+     ans:'Filled ✓',pts:15,
+     explain:'Checkerboard pattern: filled, empty, filled… the last cell is filled!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Focus test',
+     text:'Count only the 🔵 blue dots — ignore every other colour!',
+     items:['🔵','🔴','🟡','🔵','🟢','🔵','🔴','🔵','🟡','🔵','🟢','🔴','🔵','🟡','🔵'],
+     target:'🔵',opts:['6','7','8','9'],ans:'7',pts:15,
+     explain:'There are 7 blue dots!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Halving pattern',
+     text:'Each number is halved. What comes next?',
+     seq:[64,32,16,8,'?'],
+     opts:['2','4','6','3'],
+     ans:'4',pts:15,
+     explain:'64→32→16→8→4. We divide by 2 each time!'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 10  — Multi-rule patterns, larger grids
+  // ─────────────────────────────────────────────
+  10: [
+    {type:'pat',skill:'logic',badge:'🔢 ×2 pattern',
+     text:'Each number doubles. What is next?',
+     seq:[3,6,12,24,'?'],
+     opts:['36','48','42','30'],
+     ans:'48',pts:15,
+     explain:'Each number is multiplied by 2! (3→6→12→24→48)'},
+
+    {type:'att',skill:'attention',badge:'👁️ Attention & focus',
+     text:'Tap every ⭐ star — ignore everything else!',
+     target:'⭐',
+     emojis:['🔵','⭐','🔺','⭐','🔴','🟡','⭐','🔷','🔵','⭐','🔺','🔴','⭐','🟡','🔷','🔵','⭐','🔺','🔴','🟡','⭐','🔷','🔵','⭐'],
+     ans:8,explain:'There were 8 stars! Great focus.'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Spatial logic',
+     text:'The diagonal pattern continues — which cell completes it?',
+     grid:[1,0,0, 0,1,0, 0,0,'?'],
+     opts:['Empty','Filled ✓','Random','None'],
+     ans:'Filled ✓',pts:15,
+     explain:'The diagonal runs top-left → bottom-right!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Square numbers',
+     text:'Square numbers — what comes next?',
+     seq:[1,4,9,16,'?'],
+     opts:['20','25','22','30'],
+     ans:'25',pts:15,
+     explain:'1²=1, 2²=4, 3²=9, 4²=16, 5²=25!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Counting focus',
+     text:'Count only the 🔵 blue circles!',
+     items:['🔵','🔴','🔵','🟢','🔵','🔴','🔵','🟢','🔴','🔵','🟢','🔵','🔴','🔵'],
+     target:'🔵',opts:['5','6','7','8'],ans:'7',pts:15,
+     explain:'There are 7 blue circles!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Symbol algebra',
+     text:'If 🍎=4 and 🍊=6, what does 🍎+🍎+🍊 equal?',
+     opts:['12','14','16','10'],
+     ans:'14',pts:15,
+     explain:'4+4+6=14. Great algebraic thinking!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Attention tracking',
+     text:'Find all 🎯 targets — ignore everything else!',
+     target:'🎯',
+     emojis:['🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🔔','🎯','🌟','🔮','🎯','🌈','🔔','🌟','🎯','🔮','🌈','🔔','🌟','🎯'],
+     ans:8,explain:'There were 8 targets!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Fibonacci intro',
+     text:'Each number = sum of two before it. What comes next?',
+     seq:[1,1,2,3,5,'?'],
+     opts:['7','8','9','6'],
+     ans:'8',pts:15,
+     explain:'Fibonacci: 3+5=8!'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 11  — Mixed rules, harder grids, algebra
+  // ─────────────────────────────────────────────
+  11: [
+    {type:'pat',skill:'logic',badge:'🔢 Mixed rule',
+     text:'The rule changes — can you spot it?',
+     seq:[2,4,8,16,'?'],
+     opts:['20','24','32','28'],
+     ans:'32',pts:15,
+     explain:'Each number is multiplied by 2! 16×2=32'},
+
+    {type:'att',skill:'attention',badge:'👁️ High attention',
+     text:'Tap every ⭐ star — the grid is bigger now!',
+     target:'⭐',
+     emojis:['🔵','⭐','🔺','🔴','🟡','⭐','🔷','🟢','⭐','🔵','🔺','🔴','⭐','🟡','🔷','🟢','🔵','⭐','🔺','🔴','🟡','⭐','🔷','🟢'],
+     ans:7,explain:'There were 7 stars! Excellent focus.'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Double algebra',
+     text:'If 🌟=5 and 🔥=3, what does 🌟×🔥 equal?',
+     opts:['8','12','15','20'],
+     ans:'15',pts:15,
+     explain:'🌟×🔥 = 5×3 = 15. Great multiplication thinking!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ Mixed counting',
+     text:'Count only the 🟣 purple circles in this busy grid!',
+     items:['🟣','🔵','🟣','🔴','🟡','🟣','🔵','🔴','🟣','🟡','🔵','🟣','🔴','🟡','🟣','🔵','🟣'],
+     target:'🟣',opts:['6','7','8','9'],ans:'7',pts:15,
+     explain:'There are 7 purple circles!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Sustained focus',
+     text:'Find all 🎯 targets — 24 items in the grid!',
+     target:'🎯',
+     emojis:['🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🔔','🎯','🌟','🔮','🎯','🌈','🔔','🌟','🎯','🔮','🎯','🔔','🌟','🎯'],
+     ans:9,explain:'There were 9 targets! Superb attention.'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Subtract pattern',
+     text:'What is the missing number in this descending pattern?',
+     seq:[100,90,81,'?',64],
+     opts:['72','73','74','75'],
+     ans:'73',pts:15,
+     explain:'Subtract 10, then 9, then 8, then 7… so 81-8=73!'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Column pattern',
+     text:'Each column has the same pattern. What fills the gap?',
+     grid:[1,0,1, 1,0,1, 1,0,'?'],
+     opts:['Empty','Filled ✓','Alternating','Skip'],
+     ans:'Filled ✓',pts:15,
+     explain:'Column 1 and 3 are fully filled, column 2 is empty — so the gap is filled!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Prime numbers',
+     text:'These are prime numbers. What comes next?',
+     seq:[2,3,5,7,11,'?'],
+     opts:['12','13','14','15'],
+     ans:'13',pts:15,
+     explain:'Prime numbers: only divisible by 1 and themselves. After 11 comes 13!'},
+  ],
+
+  // ─────────────────────────────────────────────
+  //  AGE 12  — Hardest: multi-rule, Fibonacci,
+  //            percentage logic, complex patterns
+  // ─────────────────────────────────────────────
+  12: [
+    {type:'pat',skill:'logic',badge:'🔢 Exponential',
+     text:'Each number is squared from the previous step. What is next?',
+     seq:[2,4,16,'?'],
+     opts:['32','64','128','256'],
+     ans:'256',pts:15,
+     explain:'2→4(2²)→16(4²)→256(16²). Each term is the square of the last!'},
+
+    {type:'att',skill:'attention',badge:'👁️ Maximum focus',
+     text:'Tap every ⭐ star in this large grid — no mistakes!',
+     target:'⭐',
+     emojis:['🔵','⭐','🔺','🔴','🟡','⭐','🔷','🟢','⭐','🔵','🔺','🔴','⭐','🟡','🔷','🟢','🔵','⭐','🔺','🔴','🟡','🔷','🟢','⭐'],
+     ans:7,explain:'There were 7 stars — at this difficulty, that is excellent!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Fibonacci advanced',
+     text:'Fibonacci sequence — what comes next?',
+     seq:[3,5,8,13,21,'?'],
+     opts:['30','32','34','36'],
+     ans:'34',pts:15,
+     explain:'Fibonacci: 13+21=34. Each term = sum of two before!'},
+
+    {type:'cnt',skill:'attention',badge:'👁️ High-density count',
+     text:'Count only the 🔵 blue dots in this complex grid!',
+     items:['🔵','🔴','🟡','🔵','🟢','🔵','🔴','🔵','🟡','🔵','🟢','🔴','🔵','🟡','🔵','🟢','🔴','🔵'],
+     target:'🔵',opts:['7','8','9','10'],ans:'8',pts:15,
+     explain:'There are 8 blue dots! Careful counting at this level is a real skill.'},
+
+    {type:'att',skill:'attention',badge:'👁️ Complex tracking',
+     text:'Find all 🎯 targets — 30 items, high noise!',
+     target:'🎯',
+     emojis:['🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🔔','🎯','🌟','🔮','🎯','🌈','🔔','🌟','🎯','🔮','🌈','🎯','🔔','🌟','🎯','🔮','🌈','🎯','🔔','🌟'],
+     ans:10,explain:'There were 10 targets! Outstanding sustained attention.'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Square & prime',
+     text:'What is the next square number after 81?',
+     opts:['90','96','100','108'],
+     ans:'100',pts:15,
+     explain:'Square numbers: 81=9², next is 10²=100!'},
+
+    {type:'grid',skill:'logic',badge:'🔷 Complex grid',
+     text:'The pattern fills in an L-shape. Which cell completes it?',
+     grid:[1,0,0, 1,0,0, 1,1,'?'],
+     opts:['Empty','Filled ✓','Top-right','Skip'],
+     ans:'Filled ✓',pts:15,
+     explain:'The L-shape fills the left column and bottom row — the last cell completes it!'},
+
+    {type:'pat',skill:'logic',badge:'🔢 Multi-rule',
+     text:'Each step: ×2 then −1. What comes next?',
+     seq:[1,1,1,1,'?'],
+     opts:['1','2','3','4'],
+     ans:'1',pts:15,
+     explain:'1→(×2=2,−1=1)→(×2=2,−1=1)→1. The rule keeps it at 1! Tricky pattern.'},
+  ],
+};
+
+// Active question set for this session (chosen by age)
+let Qs = [];
+let attSel=new Set(),attDone=false;
+
+// Timer seconds per age — younger kids get more time
+const TIMER_BY_AGE = {6:45,7:40,8:35,9:30,10:25,11:22,12:20};
+
+function initTest(){
+  // Pick the question set for the selected age
+  Qs = QUESTION_BANK[S.age] || QUESTION_BANK[10];
+  S.qIdx=0;S.answers=[];S.scores={logic:0,attention:0};
+  attSel=new Set();attDone=false;
+  renderQ();
+}
+function renderQ(){
+  clearInterval(S.timerIv);attDone=false;attSel=new Set();
+  const q=Qs[S.qIdx];
+  const totalSecs = TIMER_BY_AGE[S.age] || 25;
+  document.getElementById('progF').style.width=(S.qIdx/Qs.length*100)+'%';
+  document.getElementById('progL').textContent=`Question ${S.qIdx+1} of ${Qs.length}`;
+  document.getElementById('skipBtn').textContent='Skip →';
+  let h=`<div class="q-card"><div class="q-badge">${q.badge}</div><div class="q-text">${q.text}</div>`;
+  if(q.type==='pat'){
+    h+=`<div class="seq">${(q.seq||[]).map(v=>v==='?'?`<div class="sb2 unk">?</div>`:`<div class="sb2">${v}</div>`).join('')}</div>`;
+    h+=mkO(q);
+  }else if(q.type==='cnt'){
+    h+=`<div class="em-g">${q.items.map(e=>`<div class="em-c">${e}</div>`).join('')}</div>`;
+    h+=mkO(q);
+  }else if(q.type==='att'){
+    h+=`<div class="em-g" id="emG">${q.emojis.map((e,i)=>`<div class="em-c" id="ec${i}" onclick="tapEm(${i},'${e}','${q.target}')">${e}</div>`).join('')}</div>`;
+    h+=`<p style="text-align:center;color:rgba(255,255,255,.38);font-size:.83rem;margin-bottom:12px;">Tap all <strong style="color:#fff">${q.target}</strong> then press Done</p>`;
+    h+=`<button class="btn btn-g" onclick="subAtt()" style="width:100%;padding:11px;">✅ Done</button>`;
+  }else if(q.type==='grid'){
+    h+=`<div class="gp2" style="grid-template-columns:repeat(3,1fr);">`;
+    q.grid.forEach(v=>{
+      if(v==='?') h+=`<div class="gc3 tgt">?</div>`;
+      else if(v===1) h+=`<div class="gc3 on">●</div>`;
+      else h+=`<div class="gc3"></div>`;
+    });
+    h+=`</div>`+mkO(q);
+  }
+  h+=`</div>`;
+  document.getElementById('qArea').innerHTML=h;
+  S.timeLeft=totalSecs;document.getElementById('timerF').style.width='100%';
+  S.timerIv=setInterval(()=>{
+    S.timeLeft-=.1;
+    document.getElementById('timerF').style.width=Math.max(0,(S.timeLeft/totalSecs*100))+'%';
+    if(S.timeLeft<=0){clearInterval(S.timerIv);nextQ();}
+  },100);
+}
+function mkO(q){
+  return `<div class="opts">${q.opts.map(o=>`<button class="opt" onclick="ansQ(${JSON.stringify(o)},${JSON.stringify(q.ans)},${q.pts},${JSON.stringify(q.skill)},${JSON.stringify(q.explain)})">${o}</button>`).join('')}</div>`;
+}
+function tapEm(i,em,target){
+  if(attDone)return;
+  const el=document.getElementById('ec'+i);
+  if(em===target){el.classList.toggle('sel');attSel.has(i)?attSel.delete(i):attSel.add(i);}
+  else{el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),320);}
+}
+function subAtt(){
+  clearInterval(S.timerIv);attDone=true;
+  const q=Qs[S.qIdx];
+  const correct=q.emojis.filter(e=>e===q.target).length;
+  const got=attSel.size;
+  const pts=got===correct?q.pts:Math.abs(got-correct)<=1?Math.round(q.pts*.6):0;
+  S.scores.attention+=pts;S.answers.push({pts,skill:'attention'});
+  showFB(pts>0,`You tapped ${got}. There were ${correct}. ${q.explain}`);
+}
+function ansQ(sel,ans,pts,skill,explain){
+  clearInterval(S.timerIv);
+  const ok=sel===ans;
+  document.querySelectorAll('.opt').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.trim()===ans)b.classList.add('ok');
+    else if(b.textContent.trim()===sel&&!ok)b.classList.add('no');
+  });
+  if(ok)S.scores[skill]+=pts;
+  S.answers.push({pts:ok?pts:0,skill});
+  showFB(ok,explain);
+}
+function showFB(ok,explain){
+  const fb=document.createElement('div');
+  fb.className='fb2 '+(ok?'ok':'no');
+  fb.innerHTML=(ok?'✅ Correct! ':'❌ Not quite! ')+explain;
+  document.getElementById('qArea').appendChild(fb);
+  document.getElementById('skipBtn').textContent=S.qIdx<Qs.length-1?'Next →':'🎉 See Results!';
+  if(ok)addXP(10);
+  setTimeout(nextQ,2000);
+}
+function nextQ(){
+  clearInterval(S.timerIv);S.qIdx++;
+  if(S.qIdx>=Qs.length)sendToFlask();
+  else renderQ();
+}
+
+// ══════════════════════════════════════════════
+//  SEND TO FLASK ML BACKEND
+// ══════════════════════════════════════════════
+async function sendToFlask(){
+  go('results');  // switches to results page
+  document.getElementById('resShell').innerHTML=`
+    <div class="ml-loading">
+      <div class="spinner"></div>
+      <p>Flask ML model classifying your profile…</p>
+    </div>`;
+
+  const maxLogic=Qs.filter(q=>q.skill==='logic').reduce((s,q)=>s+q.pts,0);
+  const maxAtt  =Qs.filter(q=>q.skill==='attention').reduce((s,q)=>s+q.pts,0);
+  const lPct=Math.round(S.scores.logic/maxLogic*100);
+  const aPct=Math.round(S.scores.attention/maxAtt*100);
+  const overall=Math.round((lPct+aPct)/2);
+  S.lPct=lPct;S.aPct=aPct;
+
+  const payload={age:S.age,logic_pct:lPct,attention_pct:aPct,overall};
+
+  try{
+    const resp=await fetch(`${API}/api/classify`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+    });
+    if(!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const result=await resp.json();
+    renderResults(result,lPct,aPct,overall);
+  }catch(err){
+    document.getElementById('resShell').innerHTML=`
+      <div style="text-align:center;padding:60px 20px;">
+        <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
+        <h2 style="font-family:'Fredoka One',cursive;color:#fff;margin-bottom:10px;">Flask server not running</h2>
+        <p style="color:rgba(255,255,255,.5);margin-bottom:20px;">Start the backend first, then retake the test.</p>
+        <code style="color:var(--ocean);font-size:1.1rem;display:block;margin-bottom:24px;">python app.py</code>
+        <button class="btn btn-g" onclick="go('test')">🔄 Retake Test</button>
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  RENDER ML RESULTS
+// ══════════════════════════════════════════════
+function renderResults(d,lPct,aPct,overall){
+  const gradeColors={A:'#4ade80',B:'#38bdf8',C:'#fbbf24',D:'#fb923c',F:'#f87171'};
+  const g=d.predicted_grade;
+  const col=gradeColors[g]||'#818cf8';
+
+  // attention diagnostic
+  const att=d.attention;
+  let diagClass,diagTitleClass,diagTitle,diagBody,diagMetrics;
+  if(att.status==='normal'){
+    diagClass='ok';diagTitleClass='dt-ok';diagTitle='✅ No attention issue detected';
+    diagBody=`Your estimated focus time of <strong style="color:#fff">${att.est_focus_min} min</strong> meets the clinical minimum of <strong style="color:#fff">${att.threshold_min} min</strong> for age ${att.age}. Just like a normal HbA1c means no diabetes, meeting the attention threshold means no concern is reported.`;
+  }else if(att.status==='borderline'){
+    diagClass='warn';diagTitleClass='dt-warn';diagTitle='⚠️ Borderline — worth monitoring';
+    diagBody=`Estimated focus of <strong style="color:#fff">${att.est_focus_min} min</strong> is above the minimum (${att.threshold_min} min) but in the lower quarter of the expected range for age ${att.age}. Like pre-diabetic status — not an issue yet, but worth daily attention practice.`;
+  }else{
+    diagClass='err';diagTitleClass='dt-err';diagTitle='⚠️ Attention below clinical threshold';
+    diagBody=`Estimated focus of <strong style="color:#fff">${att.est_focus_min} min</strong> is below the minimum of <strong style="color:#fff">${att.threshold_min} min</strong> for age ${att.age}. This does NOT mean ADHD — it means attention training is recommended, and speaking to a teacher would be a good next step.`;
+  }
+  diagMetrics=`
+    <div class="dm"><div class="dm-l">Estimated focus</div><div class="dm-v">${att.est_focus_min} min</div>
+      <div class="dm-s ${att.status==='normal'?'dm-ok':att.status==='borderline'?'dm-warn':'dm-err'}">${att.status==='normal'?'✅ Normal':att.status==='borderline'?'⚠️ Borderline':'❌ Below min'}</div></div>
+    <div class="dm"><div class="dm-l">Min for age ${att.age}</div><div class="dm-v">${att.threshold_min} min</div><div class="dm-s" style="color:rgba(255,255,255,.35)">Clinical threshold</div></div>
+    <div class="dm"><div class="dm-l">Normal range</div><div class="dm-v">${att.threshold_min}–${att.threshold_max}</div><div class="dm-s" style="color:rgba(255,255,255,.35)">minutes</div></div>
+    <div class="dm"><div class="dm-l">ML model</div><div class="dm-v" style="font-size:1rem">${d.model_used}</div><div class="dm-s" style="color:rgba(255,255,255,.35)">trained on Kaggle</div></div>`;
+
+  // probability bars
+  const probaColors={A:'#4ade80',B:'#38bdf8',C:'#fbbf24',D:'#fb923c',F:'#f87171'};
+  const probaHTML=Object.entries(d.probabilities).map(([gr,pct])=>`
+    <div class="proba-row">
+      <span class="pr-label" style="color:${probaColors[gr]}">${gr}</span>
+      <div class="pr-track"><div class="pr-fill" style="width:${pct}%;background:${probaColors[gr]}"></div></div>
+      <span class="pr-pct" style="color:${probaColors[gr]}">${pct}%</span>
+    </div>`).join('');
+
+  // kaggle comparison
+  const comp=d.comparison;
+  function kgCard(lbl,you,avg,unit,better){
+    const diff=parseFloat(you)-parseFloat(avg);
+    const good=better==='higher'?diff>=0:diff<=0;
+    const cls=Math.abs(diff)<.1?'b-avg':good?'b-up':'b-dn';
+    const txt=Math.abs(diff)<.1?'≈ Avg':diff>0?`+${Math.abs(diff).toFixed(1)}`:`-${Math.abs(diff).toFixed(1)}`;
+    return `<div class="kgc"><div class="kgc-l">${lbl}</div><div class="kgc-v">${you}${unit}</div>
+      <div class="kgc-a">Dataset avg: ${avg}${unit}</div>
+      <span class="kgc-b ${cls}">${txt} vs avg</span></div>`;
+  }
+  const kgHTML=
+    kgCard('📈 Est. GPA',d.est_gpa,2.98,'','higher')+
+    kgCard('📚 Study hrs/wk',comp.study_time.you,comp.study_time.avg.toFixed(1),' hrs','higher')+
+    kgCard('🏫 Absences',comp.absences.you,comp.absences.avg.toFixed(0),' days','lower')+
+    kgCard('👁️ Attention',comp.attention_idx.you,comp.attention_idx.avg,'','higher')+
+    kgCard('🎓 Predicted grade',d.predicted_grade,'C (avg)','','higher')+
+    kgCard('📊 Percentile',Math.min(99,Math.round(overall*.95))+'th','50th','','higher');
+
+  const nearHTML=d.nearest_students.map(s=>`
+    <div class="sim"><div class="sim-n">Similar: ${s.name}</div>
+    <div class="sim-g">GPA ${s.gpa}</div>
+    <div class="sim-i">${s.note}<br/>Grade: ${s.grade}</div></div>`).join('');
+
+  const recsHTML=d.recommendations.map(r=>`
+    <div class="rec-c">
+      <div class="rec-top">${r.icon}</div>
+      <div class="rec-b"><h4>${r.title}</h4><p>${r.reason}</p>
+      <span class="tag t${r.skill[0]}">${r.skill}</span></div></div>`).join('');
+
+  document.getElementById('resShell').innerHTML=`
+    <!-- grade hero -->
+    <div class="grade-hero">
+      <div class="grade-ring" style="background:radial-gradient(circle,${col}33,${col}11);border:3px solid ${col}66;box-shadow:0 0 40px ${col}44;">
+        <div class="grade-letter" style="color:${col}">${g}</div>
+        <div class="grade-sub">${d.predicted_label}</div>
+      </div>
+      <div class="grade-label">ML prediction: ${d.predicted_grade} · Est. GPA ${d.est_gpa}</div>
+      <div class="grade-title">${overall>=80?'🚀 Outstanding!':overall>=65?'⭐ Great work!':overall>=45?'🌱 Keep growing!':'🐣 Just getting started!'}</div>
+      <div class="grade-desc">Classified by <strong style="color:#fff">${d.model_used}</strong> trained on ${d.dataset_n} Kaggle students. The model predicted grade <strong style="color:${col}">${g}</strong> based on your test performance.</div>
+    </div>
+
+    <!-- attention diagnostic -->
+    <div class="diag ${diagClass}">
+      <div class="diag-title ${diagTitleClass}">${diagTitle}</div>
+      <div class="diag-body">${diagBody}</div>
+      <div class="d-metrics">${diagMetrics}</div>
+      <div class="sci-cite"><strong>Clinical basis:</strong> 2–3 min/yr of age rule · Sources: CNLD Neuropsychology; PMC10621754 (Frontiers Psychology, 2023).</div>
+    </div>
+
+    <!-- score bars -->
+    <div class="srow">
+      <div class="sc-c">
+        <h4>🔢 Logic & problem solving</h4>
+        <div class="bar-o"><div class="bar-i" id="lb" style="width:0%;background:linear-gradient(90deg,var(--ocean),var(--iris))"></div></div>
+        <div class="bar-p">${lPct}%</div>
+      </div>
+      <div class="sc-c">
+        <h4>👁️ Attention & focus</h4>
+        <div class="bar-o"><div class="bar-i" id="ab" style="width:0%;background:linear-gradient(90deg,var(--leaf),#22d3ee)"></div></div>
+        <div class="bar-p">${aPct}%</div>
+      </div>
+    </div>
+
+    <!-- ML probability distribution -->
+    <div class="proba-section">
+      <h3>🤖 ML Prediction Confidence (all grade classes)</h3>
+      ${probaHTML}
+    </div>
+
+    <!-- kaggle comparison -->
+    <div class="kg">
+      <h3>📊 Kaggle Dataset Comparison</h3>
+      <div class="kg-sub">vs ${d.dataset_n} students · Students Performance Dataset (Rabie El Kharoua, 2024)</div>
+      <div class="kg-grid">${kgHTML}</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:.93rem;color:rgba(255,255,255,.52);margin-bottom:8px;">🧑‍🤝‍🧑 Nearest matching students (KNN)</div>
+      <div class="sim-row">${nearHTML}</div>
+    </div>
+
+    <!-- recommendations -->
+    <div style="font-family:'Fredoka One',cursive;font-size:1.3rem;color:#fff;margin-bottom:16px;">🎯 Personalised learning plan</div>
+    <div class="recs-g">${recsHTML}</div>
+
+    <div style="display:flex;gap:11px;flex-wrap:wrap;justify-content:center;margin-top:8px;">
+      <button class="btn btn-g" onclick="go('games')">🎮 Play games</button>
+      <button class="btn btn-o" onclick="go('charts')">📊 View ML charts</button>
+      <button class="btn btn-o" onclick="go('test')">🔄 Retake test</button>
+    </div>`;
+
+  setTimeout(()=>{
+    document.getElementById('lb').style.width=lPct+'%';
+    document.getElementById('ab').style.width=aPct+'%';
+  },400);
+
+  addXP(Math.round(overall/8));S.games++;sv();
+  if(overall>=60)confetti();
+}
+
+// ══════════════════════════════════════════════
+//  LOAD CHARTS FROM FLASK
+// ══════════════════════════════════════════════
+async function loadCharts(){
+  try{
+    const r=await fetch(`${API}/api/charts`);
+    const d=await r.json();
+    if(!d.charts||d.charts.length===0){
+      document.getElementById('chartsContent').innerHTML=`
+        <div style="text-align:center;padding:40px;color:rgba(255,255,255,.38);">
+          <div style="font-size:3rem;margin-bottom:12px;">📊</div>
+          <p>No charts yet. Run training first:</p>
+          <code style="color:var(--ocean);font-size:1.05rem;">python ml/train.py</code>
+        </div>`;return;
+    }
+    const chartTitles={
+      'confusion_matrices.png':'Confusion Matrices — All 3 Models',
+      'model_comparison.png':'Model Comparison — Train / Test / CV Accuracy',
+      'feature_importance.png':'Feature Importance — Random Forest',
+      'grade_distribution.png':'Grade Distribution in Kaggle Dataset',
+    };
+    document.getElementById('chartsContent').innerHTML=`<div class="charts-g">`+
+      d.charts.map(f=>`
+        <div class="chart-c">
+          <h3>${chartTitles[f]||f}</h3>
+          <img src="${API}/api/charts/${f}" alt="${f}" loading="lazy"/>
+        </div>`).join('')+`</div>`;
+  }catch(e){
+    document.getElementById('chartsContent').innerHTML=`
+      <div style="text-align:center;padding:40px;color:rgba(255,255,255,.38);">
+        <p>Flask not running — start with: <code style="color:var(--ocean);">python app.py</code></p>
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  GAMES
+// ══════════════════════════════════════════════
+function gamesData(){return[
+  {icon:'🃏',title:'Memory Match',desc:'Flip cards and find matching pairs. Trains working memory.',tags:['memory','focus'],diff:'Easy',action:"oo('ovMem');setupMem();"},
+  {icon:'🟢',title:'Simon Says',desc:'Watch the colour sequence and repeat it!',tags:['focus','memory'],diff:'Medium',action:"oo('ovSim');"},
+  {icon:'🌀',title:'Maze Runner',desc:'Navigate the maze using arrow keys or buttons.',tags:['logic','focus'],diff:'Medium',action:"oo('ovMaze');setupMaze();"},
+  {icon:'🔢',title:'Pattern Puzzles',desc:'Find the rule in number sequences.',tags:['logic'],diff:'Medium',action:"oo('ovPG');setupPG();"},
+  {icon:'⬆️',title:'Number Sort',desc:'Tap numbers smallest → largest!',tags:['logic','focus'],diff:'Easy',action:"oo('ovSort');setupSort();"},
+  {icon:'🔤',title:'Word Builder',desc:'Unscramble the jumbled letters.',tags:['memory'],diff:'Easy',action:"oo('ovWord');setupWord();"},
+];}
+function renderGames(){
+  document.getElementById('gamesGrid').innerHTML=gamesData().map(g=>`
+    <div class="gc4" onclick="${g.action}">
+      <div class="gi">${g.icon}</div>
+      <div class="gb"><h3>${g.title}</h3><p>${g.desc}</p>
+      <div>${g.tags.map(t=>`<span class="tag t${t[0]}">${t}</span>`).join('')}
+      <span class="tag t${g.diff[0].toLowerCase()}">${g.diff}</span></div></div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+const ACHS=[
+  {i:'🧪',t:'First test',d:'Completed the brain test',c:()=>S.answers.length>0},
+  {i:'🤖',t:'ML Classified',d:'Got ML prediction from Flask',c:()=>S.lPct>0},
+  {i:'🔥',t:'On fire!',d:'Play 5 games',c:()=>S.games>=5},
+  {i:'⚡',t:'XP hunter',d:'Earn 100 XP',c:()=>S.xp>=100},
+  {i:'🚀',t:'Brain master',d:'Earn 300 XP',c:()=>S.xp>=300},
+];
+function renderDash(){
+  document.getElementById('xpN').textContent=S.xp;
+  document.getElementById('dStats').innerHTML=`
+    <div class="ds"><div class="di">⚡</div><div class="dv">${S.xp}</div><div class="dl">Total XP</div></div>
+    <div class="ds"><div class="di">🎮</div><div class="dv">${S.games}</div><div class="dl">Games played</div></div>
+    <div class="ds"><div class="di">📚</div><div class="dv">${S.topics}</div><div class="dl">Topics done</div></div>
+    <div class="ds"><div class="di">🔥</div><div class="dv">1</div><div class="dl">Day streak</div></div>`;
+  document.getElementById('achRow').innerHTML=ACHS.map(a=>`
+    <div class="ach${a.c()?'':' lk'}">
+      <div class="ai">${a.i}</div><div><h4>${a.t}</h4><p>${a.d}</p></div></div>`).join('');
+  document.getElementById('dashSkills').innerHTML=`
+    <div class="sc-c"><h4>🔢 Logic</h4>
+      <div class="bar-o"><div class="bar-i" style="width:${S.lPct}%;background:linear-gradient(90deg,var(--ocean),var(--iris))"></div></div>
+      <div class="bar-p">${S.lPct?S.lPct+'%':'Take the test first!'}</div></div>
+    <div class="sc-c"><h4>👁️ Attention</h4>
+      <div class="bar-o"><div class="bar-i" style="width:${S.aPct}%;background:linear-gradient(90deg,var(--leaf),#22d3ee)"></div></div>
+      <div class="bar-p">${S.aPct?S.aPct+'%':'Take the test first!'}</div></div>`;
+}
+
+// ══════════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════════
+function oo(id){document.getElementById(id).classList.add('open');}
+function co(id){document.getElementById(id).classList.remove('open');}
+
+// ── Memory ──
+const EMJI=['🦁','🐬','🦋','🌺','🚀','🎸','🍕','🔮'];
+let mem={cards:[],flip:[],matched:0,moves:0,lock:false};
+function setupMem(){
+  const p=[...EMJI,...EMJI].sort(()=>Math.random()-.5);
+  mem={cards:p,flip:[],matched:0,moves:0,lock:false};
+  document.getElementById('mMv').textContent=0;document.getElementById('mPr').textContent=0;
+  document.getElementById('memGrid').innerHTML=p.map((e,i)=>`
+    <div class="mmc" id="mc${i}" onclick="flipC(${i})">
+      <span class="bk">🌟</span><span class="fr" style="font-size:1.6rem">${e}</span></div>`).join('');
+}
+function flipC(i){
+  if(mem.lock||mem.flip.includes(i)||document.getElementById('mc'+i).classList.contains('mt'))return;
+  document.getElementById('mc'+i).classList.add('fl');mem.flip.push(i);
+  if(mem.flip.length===2){
+    mem.moves++;document.getElementById('mMv').textContent=mem.moves;mem.lock=true;
+    const[a,b]=mem.flip;
+    if(mem.cards[a]===mem.cards[b]){
+      document.getElementById('mc'+a).classList.add('mt');document.getElementById('mc'+b).classList.add('mt');
+      mem.matched++;document.getElementById('mPr').textContent=mem.matched;
+      mem.flip=[];mem.lock=false;
+      if(mem.matched===8){addXP(20);S.games++;sv();toast('🎉 Memory master! +20 XP!');}
+    }else{
+      setTimeout(()=>{document.getElementById('mc'+a).classList.remove('fl');
+        document.getElementById('mc'+b).classList.remove('fl');mem.flip=[];mem.lock=false;},900);
+    }
+  }
+}
+
+// ── Simon ──
+let sim={seq:[],pl:[],playing:false,lvl:1};
+function sStart(){sim={seq:[Math.floor(Math.random()*4)],pl:[],playing:false,lvl:1};document.getElementById('simLvl').textContent=1;playS();}
+function playS(){
+  sim.playing=true;sim.pl=[];document.getElementById('simMsg').textContent='👀 Watch…';
+  let i=0;const iv=setInterval(()=>{
+    if(i>=sim.seq.length){clearInterval(iv);sim.playing=false;document.getElementById('simMsg').textContent='🎯 Your turn!';return;}
+    const b=document.getElementById('sb'+sim.seq[i]);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),370);i++;
+  },680);
+}
+function sTap(i){
+  if(sim.playing)return;
+  const b=document.getElementById('sb'+i);b.classList.add('lit');setTimeout(()=>b.classList.remove('lit'),230);
+  sim.pl.push(i);const pos=sim.pl.length-1;
+  if(sim.pl[pos]!==sim.seq[pos]){document.getElementById('simMsg').textContent='❌ Wrong! Restarting…';addXP(sim.lvl);S.games++;sv();setTimeout(sStart,1300);return;}
+  if(sim.pl.length===sim.seq.length){sim.lvl++;sim.seq.push(Math.floor(Math.random()*4));
+    document.getElementById('simLvl').textContent=sim.lvl;document.getElementById('simMsg').textContent=`✅ Level ${sim.lvl-1} done!`;addXP(5);sv();setTimeout(playS,1100);}
+}
+
+// ── Maze ──
+const MZ=7;let mg,mp,mgl,mmv;
+function setupMaze(){
+  mmv=0;document.getElementById('mazeMv').textContent=0;
+  mg=Array.from({length:MZ},()=>Array(MZ).fill(0));
+  for(let r=0;r<MZ;r++)for(let c=0;c<MZ;c++){
+    if((r===0&&c===0)||(r===MZ-1&&c===MZ-1))continue;mg[r][c]=Math.random()<.27?1:0;
+  }
+  mp={r:0,c:0};mgl={r:MZ-1,c:MZ-1};drawMaze();
+}
+function drawMaze(){
+  const cv=document.getElementById('mazeCv');if(!cv)return;
+  const ctx=cv.getContext('2d'),cs=39;ctx.clearRect(0,0,276,276);
+  for(let r=0;r<MZ;r++)for(let c=0;c<MZ;c++){
+    ctx.fillStyle=mg[r][c]===1?'#1e293b':'#0a0f1e';
+    ctx.beginPath();ctx.roundRect(c*cs+2,r*cs+2,cs-4,cs-4,4);ctx.fill();
+  }
+  ctx.font=`${cs-8}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🏁',mgl.c*cs+cs/2,mgl.r*cs+cs/2);ctx.fillText('⭐',mp.c*cs+cs/2,mp.r*cs+cs/2);
+}
+function mz(dc,dr){
+  const nr=mp.r+dr,nc=mp.c+dc;
+  if(nr<0||nr>=MZ||nc<0||nc>=MZ||mg[nr][nc]===1)return;
+  mp={r:nr,c:nc};mmv++;document.getElementById('mazeMv').textContent=mmv;drawMaze();
+  if(nr===mgl.r&&nc===mgl.c){addXP(15);S.games++;sv();toast('🎉 Maze done! +15 XP!');setTimeout(setupMaze,1400);}
+}
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('ovMaze').classList.contains('open'))return;
+  ({ArrowUp:()=>mz(0,-1),ArrowDown:()=>mz(0,1),ArrowLeft:()=>mz(-1,0),ArrowRight:()=>mz(1,0)})[e.key]?.();
+});
+
+// ── Pattern ──
+const PGS=[
+  {seq:[2,4,8,16,'?'],ans:'32',opts:['24','32','28','30'],rule:'Multiply by 2'},
+  {seq:[100,50,25,'?'],ans:'12.5',opts:['10','15','12.5','20'],rule:'Divide by 2'},
+  {seq:[1,3,7,15,'?'],ans:'31',opts:['25','29','31','33'],rule:'Double + 1'},
+  {seq:[2,3,5,8,13,'?'],ans:'21',opts:['18','20','21','24'],rule:'Fibonacci'},
+];
+let pgIdx=0,pgSc=0;
+function setupPG(){pgIdx=0;pgSc=0;document.getElementById('pgSc').textContent=0;renderPG();}
+function renderPG(){
+  const q=PGS[pgIdx%PGS.length];
+  document.getElementById('pgArea').innerHTML=`
+    <div class="seq">${q.seq.map(v=>v==='?'?`<div class="sb2 unk">?</div>`:`<div class="sb2">${v}</div>`).join('')}</div>
+    <div class="opts" style="margin-top:11px;">${q.opts.map(o=>`<button class="opt" onclick="chkPG('${o}','${q.ans}','${q.rule}')">${o}</button>`).join('')}</div>`;
+}
+function chkPG(sel,ans,rule){
+  document.querySelectorAll('#pgArea .opt').forEach(b=>{b.disabled=true;if(b.textContent===ans)b.classList.add('ok');else if(b.textContent===sel&&sel!==ans)b.classList.add('no');});
+  if(sel===ans){pgSc+=10;addXP(5);}
+  const f=document.createElement('div');f.className='fb2 '+(sel===ans?'ok':'no');
+  f.textContent=(sel===ans?'✅ Correct! ':'❌ ')+'Rule: '+rule;
+  document.getElementById('pgArea').appendChild(f);document.getElementById('pgSc').textContent=pgSc;
+  pgIdx++;setTimeout(renderPG,1600);
+}
+
+// ── Sort ──
+let sNums=[],sIdx=1,sSc=0;
+function setupSort(){
+  sNums=Array.from({length:15},()=>Math.floor(Math.random()*50)+1);
+  const asc=[...sNums].sort((a,b)=>a-b);sIdx=1;sSc=0;
+  document.getElementById('sortNx').textContent=asc[0];document.getElementById('sortSc').textContent=0;
+  document.getElementById('sortGrid').innerHTML=sNums.map((n,i)=>`<button class="sn" id="sn${i}" onclick="tapS(${i},${n})">${n}</button>`).join('');
+}
+function tapS(i,v){
+  const asc=[...sNums].sort((a,b)=>a-b),exp=asc[sIdx-1];
+  const b=document.getElementById('sn'+i);
+  if(v===exp){b.classList.add('dn');b.disabled=true;sSc+=10;sIdx++;document.getElementById('sortSc').textContent=sSc;document.getElementById('sortNx').textContent=asc[sIdx-1]||'🎉';addXP(2);if(sIdx>asc.length){S.games++;sv();toast('🎉 Sorted!');}}
+  else{b.classList.add('er');setTimeout(()=>b.classList.remove('er'),420);}
+}
+
+// ── Word ──
+const WORDS=[{w:'BRAIN',h:'🧠 You think with this'},{w:'FOCUS',h:'👁️ Pay close attention'},{w:'LEARN',h:'📚 At school'},{w:'SMART',h:'💡 Very intelligent'},{w:'LOGIC',h:'🔢 Reasoning'},{w:'THINK',h:'🤔 Use your mind'}];
+let wObj,wIn='';
+function setupWord(){wObj=WORDS[Math.floor(Math.random()*WORDS.length)];wIn='';renderWord();}
+function renderWord(){
+  const sc=wObj.w.split('').sort(()=>Math.random()-.5).join('');wIn='';
+  document.getElementById('wordArea').innerHTML=`
+    <div style="color:rgba(255,255,255,.42);margin-bottom:6px;">${wObj.h}</div>
+    <div style="font-size:1.9rem;letter-spacing:10px;font-weight:900;color:var(--ocean);margin-bottom:11px;">${sc}</div>
+    <div class="wd-row">${wObj.w.split('').map((_,i)=>`<div class="wd" id="wd${i}"> </div>`).join('')}</div>
+    <div class="lb-row">${sc.split('').map((l,i)=>`<button class="lb" id="lb${i}" onclick="pickL('${l}',${i})">${l}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
+      <button class="btn btn-g" onclick="chkW()" style="padding:9px 22px;font-size:.9rem;">✅ Check</button>
+      <button class="btn btn-o" onclick="setupWord()" style="padding:9px 15px;font-size:.9rem;">🔄 New</button>
+    </div><div id="wfb" style="margin-top:8px;"></div>`;
+}
+function pickL(l,i){
+  if(wIn.length>=wObj.w.length)return;wIn+=l;
+  document.getElementById('lb'+i).classList.add('used');document.getElementById('lb'+i).disabled=true;
+  const s=document.querySelectorAll('.wd');if(s[wIn.length-1])s[wIn.length-1].textContent=l;
+}
+function chkW(){
+  const fb=document.getElementById('wfb');
+  if(wIn===wObj.w){fb.innerHTML=`<div class="fb2 ok">🎉 "${wObj.w}" is correct!</div>`;addXP(10);S.games++;sv();setTimeout(setupWord,1800);}
+  else{fb.innerHTML=`<div class="fb2 no">❌ Not quite! Try again.</div>`;wIn='';renderWord();}
+}
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function toast(msg){
+  const el=document.createElement('div');el.className='toast';el.textContent=msg;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),3000);
+}
+function confetti(){
+  const c=['#38bdf8','#4ade80','#fbbf24','#f87171','#818cf8','#fb923c'];
+  for(let i=0;i<60;i++)setTimeout(()=>{
+    const el=document.createElement('div');el.className='cf';
+    el.style.cssText=`left:${Math.random()*100}vw;background:${c[~~(Math.random()*c.length)]};
+      animation-delay:${Math.random()*1.1}s;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3000);
+  },i*23);
+}
+(function(){
+  const sf=document.getElementById('sf');
+  for(let i=0;i<100;i++){
+    const s=document.createElement('div'),sz=Math.random()*2.3+.4;
+    s.className='star';
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;
+      --d:${2+Math.random()*5}s;animation-delay:${Math.random()*5}s;opacity:${Math.random()*.5+.2}`;
+    sf.appendChild(s);
+  }
+})();
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+document.getElementById('xpN').textContent=S.xp;
+setAge(10);   // set default age and show threshold preview
+checkModelStatus();
+loadStats();
+setInterval(checkModelStatus,15000);
+</script>
+</body>
+</html>

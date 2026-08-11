@@ -1,0 +1,18 @@
+PUT YOUR KAGGLE DATASET FILE HERE
+==================================
+
+File needed: student_performance_data.csv
+
+Download from:
+https://www.kaggle.com/datasets/rabieelkharoua/students-performance-dataset
+
+Steps:
+1. Go to the link above (free Kaggle account needed)
+2. Click the Download button
+3. Extract the ZIP file
+4. Copy student_performance_data.csv into this data/ folder
+5. Run: python ml/train.py
+
+NOTE: If this file is missing, train.py will automatically
+generate a synthetic dataset of 2,392 students so you can
+still run and demo the full platform.

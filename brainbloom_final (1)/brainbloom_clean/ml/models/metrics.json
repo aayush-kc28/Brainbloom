@@ -1,0 +1,12 @@
+{
+  "best_model": "Random Forest",
+  "train_acc": 100.0,
+  "test_acc": 99.79,
+  "cv_mean": 99.32,
+  "cv_std": 0.61,
+  "all_models": {
+    "Random Forest": 99.79,
+    "KNN (k=5)": 76.41,
+    "Logistic Regression": 94.99
+  }
+}
