@@ -544,10 +544,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:cen
 
 <script>
 // ══════════════════════════════════════════════
-//  CONFIG — change this if Flask runs on a
-//  different port
+//  CONFIG — the API is on the same site as this page.
+//  Opened as a local file, it uses Flask on port 5000.
 // ══════════════════════════════════════════════
-const API = 'http://127.0.0.1:5000';
+const API = location.protocol==='file:' ? 'http://127.0.0.1:5000' : '';
 
 // ══════════════════════════════════════════════
 //  STATE
@@ -583,7 +583,7 @@ async function checkModelStatus(){
   }catch(e){
     const pill=document.getElementById('modelPill');
     pill.className='status-pill err';
-    pill.innerHTML='<div class="status-dot"></div><span>Flask offline</span>';
+    pill.innerHTML='<div class="status-dot"></div><span>ML Model offline</span>';
   }
 }
 
@@ -592,13 +592,13 @@ async function loadStats(){
     const r=await fetch(`${API}/api/stats`);
     const d=await r.json();
     document.getElementById('apiStats').innerHTML=
-      `<span style="color:var(--leaf);font-weight:800;">✅ Connected to Flask</span> &nbsp;·&nbsp; `+
+      `<span style="color:var(--leaf);font-weight:800;">✅ Connected to ML model</span> &nbsp;·&nbsp; `+
       `Dataset: ${d.n} students &nbsp;·&nbsp; Avg GPA: ${d.avg_gpa?.toFixed(2)} &nbsp;·&nbsp; `+
       `Avg study: ${d.avg_study?.toFixed(1)}h/wk &nbsp;·&nbsp; Avg absences: ${d.avg_absences?.toFixed(0)} days`;
   }catch(e){
     document.getElementById('apiStats').innerHTML=
-      `<span style="color:var(--rose);font-weight:800;">⚠️ Flask not running</span> — `+
-      `start it with: <code style="color:var(--ocean);">python app.py</code>`;
+      `<span style="color:var(--rose);font-weight:800;">⚠️ Could not load dataset stats</span> — `+
+      `please refresh the page to try again.`;
   }
 }
 
@@ -1177,9 +1177,8 @@ async function sendToFlask(){
     document.getElementById('resShell').innerHTML=`
       <div style="text-align:center;padding:60px 20px;">
         <div style="font-size:3rem;margin-bottom:16px;">⚠️</div>
-        <h2 style="font-family:'Fredoka One',cursive;color:#fff;margin-bottom:10px;">Flask server not running</h2>
-        <p style="color:rgba(255,255,255,.5);margin-bottom:20px;">Start the backend first, then retake the test.</p>
-        <code style="color:var(--ocean);font-size:1.1rem;display:block;margin-bottom:24px;">python app.py</code>
+        <h2 style="font-family:'Fredoka One',cursive;color:#fff;margin-bottom:10px;">Could not get your results</h2>
+        <p style="color:rgba(255,255,255,.5);margin-bottom:20px;">The ML model did not respond. Please retake the test.</p>
         <button class="btn btn-g" onclick="go('test')">🔄 Retake Test</button>
       </div>`;
   }
@@ -1350,7 +1349,7 @@ async function loadCharts(){
   }catch(e){
     document.getElementById('chartsContent').innerHTML=`
       <div style="text-align:center;padding:40px;color:rgba(255,255,255,.38);">
-        <p>Flask not running — start with: <code style="color:var(--ocean);">python app.py</code></p>
+        <p>Could not load the charts. Please refresh the page to try again.</p>
       </div>`;
   }
 }

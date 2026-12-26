@@ -1,0 +1,4 @@
+# Copies only the public files, so the Python code and venv are not published.
+[build]
+  command = "mkdir -p dist/api/charts && cp 'brainbloom_final (1)/brainbloom_clean/index.html' dist/ && cp 'brainbloom_final (1)/brainbloom_clean/ml/charts/'*.png dist/api/charts/"
+  publish = "dist"
